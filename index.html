@@ -11,10 +11,12 @@
   :root {
     --mist: #F5F3F9;
     --surface: #FFFFFF;
-    --surface-soft: rgba(255, 255, 255, 0.82);
+    --surface-soft: rgba(255, 255, 255, 0.78);
+    --surface-card: rgba(255, 255, 255, 0.84);
     --ink: #1B2547;
     --muted: #5F6485;
     --line: #DFDBE9;
+    --line-gold: rgba(194, 157, 92, 0.34);
     --gold: #C29D5C;
     --gold-bright: #E5C687;
     --gold-soft: rgba(194, 157, 92, 0.18);
@@ -27,7 +29,7 @@
     --danger-soft: rgba(192, 57, 43, 0.12);
     --ok: #1E7A4D;
     --ok-soft: rgba(30, 122, 77, 0.12);
-    --shadow-card: 0 22px 50px -24px rgba(17, 23, 51, 0.2), 0 4px 16px -6px rgba(17, 23, 51, 0.06);
+    --shadow-card: 0 22px 50px -24px rgba(17, 23, 51, 0.24), 0 4px 18px -6px rgba(17, 23, 51, 0.08);
     --shadow-soft: 0 10px 26px -12px rgba(17, 23, 51, 0.24);
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
     --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
@@ -38,10 +40,12 @@
     :root {
       --mist: #0D1226;
       --surface: #151E3D;
-      --surface-soft: rgba(21, 30, 61, 0.86);
+      --surface-soft: rgba(21, 30, 61, 0.76);
+      --surface-card: rgba(18, 26, 54, 0.82);
       --ink: #EFF1FB;
       --muted: #A4A9C7;
       --line: #29335E;
+      --line-gold: rgba(213, 176, 109, 0.3);
       --gold: #D5B06D;
       --gold-bright: #F2D79B;
       --gold-soft: rgba(213, 176, 109, 0.18);
@@ -68,19 +72,67 @@
   }
 
   body {
+    position: relative;
     margin: 0;
     font-family: var(--sans);
     color: var(--ink);
-    background:
-      radial-gradient(circle at 10% 15%, var(--gold-soft), transparent 42%),
-      radial-gradient(circle at 92% 85%, rgba(235, 211, 219, 0.18), transparent 42%),
-      var(--mist);
+    background: var(--mist);
     line-height: 1.55;
     min-height: 100dvh;
     overflow-x: hidden;
   }
 
   [hidden] { display: none !important; }
+
+  /* ---- Global Ambient Photo Backdrop ---- */
+  .ambient-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 12% 14%, var(--gold-soft), transparent 44%),
+      radial-gradient(circle at 88% 84%, rgba(235, 211, 219, 0.2), transparent 46%),
+      var(--mist);
+  }
+
+  .ambient-slide {
+    position: absolute;
+    inset: -28px;
+    background-size: cover;
+    background-position: center 35%;
+    filter: blur(20px) saturate(1.08);
+    transform: scale(1.06);
+    opacity: 0;
+    transition: opacity 2.2s var(--ease);
+    will-change: opacity;
+  }
+
+  .ambient-slide.siap.aktif {
+    opacity: 0.42;
+  }
+
+  .ambient-veil {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 15% 15%, rgba(194, 157, 92, 0.14), transparent 48%),
+      radial-gradient(circle at 88% 82%, rgba(243, 225, 232, 0.34), transparent 52%),
+      rgba(245, 243, 249, 0.78);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .ambient-slide.siap.aktif {
+      opacity: 0.36;
+    }
+    .ambient-veil {
+      background:
+        radial-gradient(circle at 15% 15%, rgba(213, 176, 109, 0.14), transparent 48%),
+        radial-gradient(circle at 88% 82%, rgba(53, 39, 61, 0.36), transparent 52%),
+        rgba(13, 18, 38, 0.8);
+    }
+  }
 
   /* ---- Motion Keyframes ---- */
   @keyframes screenEnter {
@@ -110,6 +162,11 @@
 
   @keyframes slowSpin {
     to { transform: rotate(360deg); }
+  }
+
+  @keyframes kenBurns {
+    0% { transform: scale(1.02); }
+    100% { transform: scale(1.1); }
   }
 
   @keyframes shimmerSweep {
@@ -158,6 +215,11 @@
     50% { opacity: 0.85; }
   }
 
+  .layar {
+    position: relative;
+    z-index: 1;
+  }
+
   .layar:not([hidden]) {
     animation: screenEnter 0.48s var(--ease) both;
   }
@@ -168,7 +230,7 @@
     padding: 26px 20px 54px;
   }
 
-  /* ---- Hero & Momenta Brand ---- */
+  /* ---- Hero & Romantic Dual-Photo Backdrop ---- */
   .hero {
     position: relative;
     overflow: hidden;
@@ -177,19 +239,75 @@
     border-bottom: 2px solid var(--gold);
   }
 
+  .hero-media {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .hero-foto {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 30%;
+    opacity: 0;
+    transform: scale(1.03);
+    transition: opacity 1.8s var(--ease);
+    filter: contrast(1.02) saturate(0.96) brightness(0.95);
+    will-change: opacity, transform;
+  }
+
+  .hero-foto.siap.aktif {
+    opacity: 1;
+    animation: kenBurns 14s ease-in-out infinite alternate;
+  }
+
+  @media (min-width: 680px) {
+    .hero-foto {
+      width: min(100%, 760px);
+      margin: 0 auto;
+      left: 0;
+      right: 0;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+    }
+  }
+
+  .hero-scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 50% 34%, rgba(213, 176, 109, 0.14), transparent 64%),
+      linear-gradient(
+        180deg,
+        rgba(12, 17, 36, 0.62) 0%,
+        rgba(12, 17, 36, 0.14) 28%,
+        rgba(12, 17, 36, 0.22) 48%,
+        rgba(12, 17, 36, 0.78) 76%,
+        rgba(10, 15, 32, 0.96) 100%
+      );
+  }
+
   .hero .in {
     position: relative;
-    z-index: 1;
-    padding-top: 34px;
-    padding-bottom: 78px;
+    z-index: 2;
+    min-height: clamp(500px, 70dvh, 630px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: 28px;
+    padding-bottom: 84px;
   }
 
   .wo-topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 24px;
+    gap: 10px;
     opacity: 0;
     animation: fadeUp 0.65s var(--ease) 0.02s forwards;
   }
@@ -200,11 +318,11 @@
     gap: 9px;
     padding: 6px 13px 6px 10px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(213, 176, 109, 0.35);
+    background: rgba(15, 22, 48, 0.48);
+    border: 1px solid rgba(213, 176, 109, 0.42);
     color: #F4F2FA;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
   }
 
   .wo-pill svg {
@@ -234,12 +352,55 @@
     color: var(--gold-bright);
   }
 
+  .hero-right-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
   .wo-date {
     font-size: 0.74rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: rgba(244, 242, 250, 0.74);
+    color: rgba(244, 242, 250, 0.86);
     font-weight: 600;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  }
+
+  .hero-switcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(15, 22, 48, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .hero-dot {
+    border: 0;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: transparent;
+    color: rgba(244, 242, 250, 0.74);
+    font: inherit;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  .hero-dot[aria-pressed=true] {
+    background: var(--gold-bright);
+    color: #131B3B;
+  }
+
+  .hero-copy {
+    margin-top: auto;
+    padding-top: 130px;
   }
 
   .hero-orb {
@@ -247,6 +408,7 @@
     border-radius: 50%;
     filter: blur(56px);
     pointer-events: none;
+    z-index: 1;
     animation: glowFloat 10s ease-in-out infinite;
   }
 
@@ -255,7 +417,7 @@
     height: 260px;
     top: -80px;
     right: -60px;
-    background: rgba(194, 157, 92, 0.26);
+    background: rgba(194, 157, 92, 0.2);
   }
 
   .hero-orb.dua {
@@ -263,7 +425,7 @@
     height: 210px;
     bottom: -70px;
     left: -50px;
-    background: rgba(235, 211, 219, 0.16);
+    background: rgba(235, 211, 219, 0.14);
     animation-delay: -5s;
   }
 
@@ -273,8 +435,9 @@
     top: 14px;
     width: 210px;
     height: 210px;
-    color: rgba(194, 157, 92, 0.17);
+    color: rgba(229, 198, 135, 0.14);
     pointer-events: none;
+    z-index: 1;
     animation: slowSpin 48s linear infinite;
   }
 
@@ -285,9 +448,10 @@
     font-size: 0.76rem;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: var(--gold);
+    color: var(--gold-bright);
     font-weight: 600;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
     opacity: 0;
     animation: fadeUp 0.7s var(--ease) 0.05s forwards;
   }
@@ -296,7 +460,7 @@
     content: "";
     width: 24px;
     height: 1px;
-    background: var(--gold);
+    background: var(--gold-bright);
     transform-origin: left;
     animation: lineExpand 0.8s var(--ease) 0.12s both;
   }
@@ -304,10 +468,11 @@
   h1 {
     font-family: var(--serif);
     font-weight: 400;
-    font-size: clamp(3.9rem, 19vw, 6.6rem);
+    font-size: clamp(3.9rem, 19vw, 6.4rem);
     line-height: 0.9;
     letter-spacing: -0.015em;
     margin: 0;
+    text-shadow: 0 10px 30px rgba(8, 12, 28, 0.55);
   }
 
   h1 span {
@@ -321,16 +486,17 @@
   h1 .amp {
     display: inline;
     font-style: italic;
-    color: var(--gold);
+    color: var(--gold-bright);
     padding-right: 0.12em;
   }
 
   .sapa {
-    margin: 22px 0 0;
+    margin: 18px 0 0;
     max-width: 40ch;
-    color: #D2D5EB;
-    font-size: 1rem;
+    color: rgba(240, 241, 250, 0.9);
+    font-size: 0.98rem;
     line-height: 1.65;
+    text-shadow: 0 2px 14px rgba(8, 12, 28, 0.6);
     opacity: 0;
     animation: fadeUp 0.8s var(--ease) 0.36s forwards;
   }
@@ -338,14 +504,27 @@
   .kartu-awal {
     position: relative;
     z-index: 2;
-    margin-top: -42px;
-    background: var(--surface);
-    border: 1px solid var(--line);
+    margin-top: -46px;
+    background: var(--surface-card);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--line-gold);
     border-radius: 24px;
-    padding: 24px 20px;
+    padding: 26px 20px 24px;
     box-shadow: var(--shadow-card);
     opacity: 0;
     animation: fadeUp 0.8s var(--ease) 0.45s forwards;
+  }
+
+  .kartu-awal::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 22%;
+    right: 22%;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
   }
 
   .wo-footer {
@@ -450,7 +629,7 @@
     padding: 13px 16px;
     font: inherit;
     color: var(--ink);
-    background: var(--mist);
+    background: var(--surface-soft);
     border: 1px solid var(--line);
     border-radius: 14px;
     transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
@@ -520,9 +699,15 @@
   }
 
   .btn.kedua {
-    background: transparent;
+    background: rgba(255, 255, 255, 0.22);
     color: var(--ink);
     border-color: var(--line);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .btn.kedua {
+      background: rgba(21, 30, 61, 0.42);
+    }
   }
 
   .btn.emas {
@@ -578,7 +763,9 @@
     margin-bottom: 14px;
     padding: 10px 14px;
     border-radius: 16px;
-    background: var(--surface);
+    background: var(--surface-card);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     border: 1px solid var(--line);
   }
 
@@ -594,7 +781,7 @@
     padding: 7px 13px;
     border-radius: 999px;
     border: 1.5px solid var(--line);
-    background: var(--mist);
+    background: var(--surface-soft);
     color: var(--ink);
     font: inherit;
     font-size: 0.82rem;
@@ -618,7 +805,9 @@
   .opsi {
     position: relative;
     padding: 9px;
-    background: var(--surface);
+    background: var(--surface-card);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     border: 2px solid var(--line);
     border-radius: 16px;
     cursor: pointer;
@@ -774,7 +963,7 @@
   }
 
   .mini-shots button {
-    background: none;
+    background: var(--surface-card);
     border: 1px solid var(--line);
     border-radius: 999px;
     padding: 6px 12px;
@@ -801,7 +990,7 @@
     font-weight: 500;
     border-radius: 999px;
     border: 1px solid var(--line);
-    background: var(--surface);
+    background: var(--surface-card);
     color: var(--ink);
     cursor: pointer;
     transition: all 0.2s ease;
@@ -822,7 +1011,7 @@
 
   .kontrol .sisi {
     justify-self: start;
-    background: var(--surface);
+    background: var(--surface-card);
     border: 1px solid var(--line);
     border-radius: 999px;
     padding: 10px 14px;
@@ -862,12 +1051,14 @@
   }
 
   .panel {
-    background: var(--surface);
-    border: 1px solid var(--line);
+    background: var(--surface-card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--line-gold);
     border-radius: 20px;
     padding: 18px;
     margin-bottom: 14px;
-    box-shadow: 0 8px 24px -16px rgba(17, 23, 51, 0.14);
+    box-shadow: 0 8px 24px -16px rgba(17, 23, 51, 0.16);
   }
 
   .panel-head {
@@ -898,7 +1089,7 @@
 
   .chips-doa button {
     border: 1px solid var(--line);
-    background: var(--mist);
+    background: var(--surface-soft);
     color: var(--ink);
     border-radius: 999px;
     padding: 5px 11px;
@@ -921,7 +1112,9 @@
     padding: 9px 10px;
     border-radius: 12px;
     border: 1.5px solid var(--line);
-    background: var(--surface);
+    background: var(--surface-card);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     color: var(--ink);
     font: inherit;
     font-size: 0.84rem;
@@ -954,7 +1147,7 @@
 
   .vn-wave-wrap {
     position: relative;
-    background: var(--mist);
+    background: var(--surface-soft);
     border: 1px solid var(--line);
     border-radius: 14px;
     padding: 12px 14px;
@@ -1166,8 +1359,10 @@
 
   /* ---- Bride & Groom Vault (s7) ---- */
   .vault-gate {
-    background: var(--surface);
-    border: 1px solid var(--line);
+    background: var(--surface-card);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--line-gold);
     border-radius: 22px;
     padding: 26px 20px;
     box-shadow: var(--shadow-card);
@@ -1220,7 +1415,9 @@
   }
 
   .stat-card {
-    background: var(--surface);
+    background: var(--surface-card);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     border: 1px solid var(--line);
     border-radius: 14px;
     padding: 12px 10px;
@@ -1245,7 +1442,9 @@
   .tab-bar {
     display: flex;
     gap: 6px;
-    background: var(--surface);
+    background: var(--surface-card);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     border: 1px solid var(--line);
     padding: 5px;
     border-radius: 999px;
@@ -1278,7 +1477,9 @@
   }
 
   .wish-card {
-    background: var(--surface);
+    background: var(--surface-card);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     border: 1px solid var(--line);
     border-radius: 18px;
     padding: 16px;
@@ -1319,7 +1520,7 @@
     gap: 10px;
     padding: 10px 12px;
     border-radius: 14px;
-    background: var(--mist);
+    background: var(--surface-soft);
     border: 1px solid var(--line);
     margin-bottom: 10px;
   }
@@ -1392,7 +1593,7 @@
     padding: 5px 10px 5px 5px;
     border-radius: 10px;
     border: 1px solid var(--line);
-    background: var(--mist);
+    background: var(--surface-soft);
     color: var(--ink);
     font: inherit;
     font-size: 0.8rem;
@@ -1501,11 +1702,22 @@
 </head>
 <body>
 
+<div class="ambient-bg" aria-hidden="true">
+  <div class="ambient-slide" id="amb0"></div>
+  <div class="ambient-slide" id="amb1"></div>
+  <div class="ambient-veil"></div>
+</div>
+
 <canvas id="confettiCanvas" hidden></canvas>
 
 <!-- S1: BERANDA -->
 <div class="layar" id="s1">
   <div class="hero">
+    <div class="hero-media" aria-hidden="true">
+      <img class="hero-foto" id="heroImg0" alt="" decoding="async">
+      <img class="hero-foto" id="heroImg1" alt="" decoding="async">
+      <div class="hero-scrim"></div>
+    </div>
     <div class="hero-orb satu" aria-hidden="true"></div>
     <div class="hero-orb dua" aria-hidden="true"></div>
     <svg class="hero-ornamen" viewBox="0 0 200 200" fill="none" aria-hidden="true">
@@ -1525,15 +1737,23 @@
             <span>Photobooth</span>
           </div>
         </div>
-        <span class="wo-date">10.12.26</span>
+        <div class="hero-right-meta">
+          <div class="hero-switcher" id="heroSwitcher" hidden aria-label="Pilih foto latar">
+            <button type="button" class="hero-dot" data-slide="0" aria-pressed="true">01</button>
+            <button type="button" class="hero-dot" data-slide="1" aria-pressed="false">02</button>
+          </div>
+          <span class="wo-date">10.12.26</span>
+        </div>
       </div>
 
-      <div class="eyebrow">Album Kenangan &amp; Doa</div>
-      <h1>
-        <span>Dyah</span>
-        <span><em class="amp">&amp;</em>Renaldy</span>
-      </h1>
-      <p class="sapa">Kehadiranmu menyempurnakan hari bahagia kami. Abadikan senyummu di photobooth Momenta atau titipkan kartu ucapan lewat tulisan maupun pesan suara.</p>
+      <div class="hero-copy">
+        <div class="eyebrow">Album Kenangan &amp; Doa</div>
+        <h1>
+          <span>Dyah</span>
+          <span><em class="amp">&amp;</em>Renaldy</span>
+        </h1>
+        <p class="sapa">Kehadiranmu menyempurnakan hari bahagia kami. Abadikan senyummu di photobooth Momenta atau titipkan kartu ucapan lewat tulisan maupun pesan suara.</p>
+      </div>
     </div>
   </div>
 
@@ -1798,6 +2018,12 @@
   const TANGGAL = '10 Desember 2026';
   const TANGGAL_RINGKAS = '10.12.26';
 
+  // Sesuaikan `src` dengan nama file persis di repository GitHub kamu (misal: 'foto1.jpg' atau 'img/pantai.jpg').
+  const FOTO_LATAR = [
+    { src: 'IMG_4906.JPG.jpeg', label: '01 · Senja', posisi: 'center 26%' },
+    { src: 'DSC_9174.jpeg', label: '02 · Adat', posisi: 'center 35%' }
+  ];
+
   const FILTER = {
     Natural: 'none',
     Soft: 'brightness(1.08) contrast(.92) saturate(.9)',
@@ -1942,6 +2168,76 @@
 
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => document.querySelectorAll(s);
+
+  // ---- Inisialisasi Galeri Latar Belakang Romantis ----
+  (function inisialisasiLatar() {
+    const heroImgs = [$('#heroImg0'), $('#heroImg1')];
+    const ambSlides = [$('#amb0'), $('#amb1')];
+    const dots = $$('#heroSwitcher .hero-dot');
+    const switcher = $('#heroSwitcher');
+    const loaded = [false, false];
+    let aktifIdx = 0;
+    let timerSlide = null;
+
+    function pilihSlide(idx) {
+      aktifIdx = idx;
+      heroImgs.forEach((img, i) => img.classList.toggle('aktif', i === idx && loaded[i]));
+      ambSlides.forEach((el, i) => el.classList.toggle('aktif', i === idx && loaded[i]));
+      dots.forEach((btn, i) => btn.setAttribute('aria-pressed', String(i === idx)));
+    }
+
+    function mulaiAutoSlide() {
+      if (timerSlide) clearInterval(timerSlide);
+      if (loaded.filter(Boolean).length < 2) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      timerSlide = setInterval(() => {
+        pilihSlide((aktifIdx + 1) % FOTO_LATAR.length);
+      }, 6800);
+    }
+
+    FOTO_LATAR.forEach((item, idx) => {
+      const img = heroImgs[idx];
+      const amb = ambSlides[idx];
+      if (!img || !amb) return;
+
+      img.style.objectPosition = item.posisi || 'center 30%';
+      amb.style.backgroundPosition = item.posisi || 'center 35%';
+
+      img.addEventListener('load', () => {
+        loaded[idx] = true;
+        img.classList.add('siap');
+        amb.style.backgroundImage = `url("${item.src}")`;
+        amb.classList.add('siap');
+
+        if (dots[idx]) dots[idx].textContent = item.label || `0${idx + 1}`;
+        const jumlahSiap = loaded.filter(Boolean).length;
+        if (switcher) switcher.hidden = jumlahSiap < 2;
+
+        if (!loaded[aktifIdx]) {
+          pilihSlide(idx);
+        } else if (idx === aktifIdx) {
+          pilihSlide(idx);
+        }
+        mulaiAutoSlide();
+      });
+
+      img.addEventListener('error', () => {
+        loaded[idx] = false;
+        if (dots[idx]) dots[idx].hidden = true;
+      });
+
+      img.src = item.src;
+    });
+
+    dots.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.slide);
+        if (!loaded[idx]) return;
+        pilihSlide(idx);
+        mulaiAutoSlide();
+      });
+    });
+  })();
 
   function frameAktif() {
     return FRAMES.find((f) => f.id === st.frameId) || FRAMES[0];
@@ -3382,4 +3678,3 @@
 </script>
 </body>
 </html>
-
